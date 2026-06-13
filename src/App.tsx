@@ -89,6 +89,12 @@ export default function App() {
     saveToStorage(updated);
   };
 
+  // Delete student registration
+  const handleDeleteStudent = (id: string) => {
+    const updated = students.filter((s) => s.id !== id);
+    saveToStorage(updated);
+  };
+
   const handleNavigate = (view: typeof activeView) => {
     setActiveView(view);
     setMobileMenuOpen(false);
@@ -215,6 +221,7 @@ export default function App() {
               <DashboardAdmin 
                 students={students} 
                 onUpdateStudentStatus={handleUpdateStudentStatus} 
+                onDeleteStudent={handleDeleteStudent}
               />
             )}
           </motion.div>

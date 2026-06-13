@@ -8,7 +8,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Users, Award, FileSpreadsheet, LogIn, LogOut, Search, Filter, 
   CheckCircle2, Clock, AlertCircle, Eye, RefreshCw, X, ShieldAlert,
-  ChevronRight, CheckCircle, HelpCircle, Edit3, MessageSquare, Download
+  ChevronRight, CheckCircle, HelpCircle, Edit3, MessageSquare, Download,
+  Trash2
 } from 'lucide-react';
 import { Student } from '../types';
 import { MAJORS } from '../data';
@@ -21,9 +22,10 @@ import * as XLSX from 'xlsx';
 interface DashboardAdminProps {
   students: Student[];
   onUpdateStudentStatus: (id: string, status: Student['status'], notes: string) => void;
+  onDeleteStudent: (id: string) => void;
 }
 
-export function DashboardAdmin({ students, onUpdateStudentStatus }: DashboardAdminProps) {
+export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStudent }: DashboardAdminProps) {
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -38,6 +40,9 @@ export function DashboardAdmin({ students, onUpdateStudentStatus }: DashboardAdm
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [modifyingStatus, setModifyingStatus] = useState<Student['status']>('Pending');
   const [modifierNotes, setModifierNotes] = useState<string>('');
+
+  // Student to confirm deletion
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
 
   // Handle Simulated Admin Login
   const handleLogin = (e: React.FormEvent) => {
@@ -515,12 +520,21 @@ export function DashboardAdmin({ students, onUpdateStudentStatus }: DashboardAdm
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <button
-                            onClick={() => handleOpenDetails(s)}
-                            className="p-1 px-2.5 bg-slate-100 hover:bg-school-blue-105 hover:text-school-blue-700 text-slate-600 font-bold rounded-lg transition cursor-pointer inline-flex items-center gap-1 text-[11px]"
-                          >
-                            <Eye className="w-3.5 h-3.5" /> Reviu
-                          </button>
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => handleOpenDetails(s)}
+                              className="p-1 px-2.5 bg-slate-100 hover:bg-school-blue-50 hover:text-school-blue-700 text-slate-600 font-bold rounded-lg transition cursor-pointer inline-flex items-center gap-1 text-[11px]"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> Reviu
+                            </button>
+                            <button
+                              onClick={() => setStudentToDelete(s)}
+                              className="p-1 px-2.5 bg-rose-50 hover:bg-rose-100 hover:text-rose-700 text-rose-600 font-bold rounded-lg transition cursor-pointer inline-flex items-center gap-1 text-[11px]"
+                              title="Hapus data registrasi"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Hapus
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -705,6 +719,59 @@ export function DashboardAdmin({ students, onUpdateStudentStatus }: DashboardAdm
                     Simpan Perubahan
                   </button>
                 </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Custom Confirmation Dialog for Student Deletion (to bypass iframe window.confirm restriction) */}
+        {studentToDelete && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-2xl w-full max-w-md overflow-hidden flex flex-col shadow-2xl border border-slate-150 p-6 space-y-4"
+            >
+              <div className="flex items-start gap-3">
+                <div className="p-3 bg-rose-50 text-rose-600 rounded-xl flex-shrink-0 animate-pulse">
+                  <Trash2 className="w-6 h-6 animate-bounce" />
+                </div>
+                <div className="space-y-1 text-left">
+                  <h3 className="text-lg font-bold font-display text-slate-800">Hapus Data Registrasi</h3>
+                  <p className="text-slate-500 text-xs leading-relaxed">
+                    Apakah Anda yakin ingin menghapus data registrasi pendaftaran calon siswa atas nama:
+                  </p>
+                  <p className="font-bold text-slate-800 text-sm py-1 border-b border-rose-100">
+                    {studentToDelete.fullName}
+                  </p>
+                  <p className="text-[10px] text-slate-450 font-mono pt-1">
+                    No. Registrasi: {studentToDelete.registrationNo}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-rose-600 text-[11px] bg-rose-50/50 p-2.5 rounded-xl border border-rose-100 flex gap-2 text-left">
+                <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
+                <p className="leading-normal">Tindakan ini tidak dapat dibatalkan. Seluruh data calon siswa tersebut akan terhapus secara permanen dari sistem.</p>
+              </div>
+
+              <div className="flex gap-3 justify-end pt-2">
+                <button
+                  onClick={() => setStudentToDelete(null)}
+                  className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold rounded-xl text-xs transition cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={() => {
+                    onDeleteStudent(studentToDelete.id);
+                    setStudentToDelete(null);
+                  }}
+                  className="px-4 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-sm active:scale-95"
+                >
+                  Ya, Hapus Data
+                </button>
               </div>
             </motion.div>
           </div>
