@@ -1,0 +1,6 @@
+{
+  "name": "PPDB SMKN 5 Pulau Taliabu",
+  "description": "Aplikasi Penerimaan Peserta Didik Baru (PPDB) untuk SMK Negeri 5 Pulau Taliabu, Maluku Utara",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
