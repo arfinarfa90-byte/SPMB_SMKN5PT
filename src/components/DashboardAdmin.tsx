@@ -9,7 +9,7 @@ import {
   Users, Award, FileSpreadsheet, LogIn, LogOut, Search, Filter, 
   CheckCircle2, Clock, AlertCircle, Eye, RefreshCw, X, ShieldAlert,
   ChevronRight, CheckCircle, HelpCircle, Edit3, MessageSquare, Download,
-  Trash2
+  Trash2, Settings
 } from 'lucide-react';
 import { Student } from '../types';
 import { MAJORS } from '../data';
@@ -31,6 +31,20 @@ export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStuden
   const [password, setPassword] = useState<string>('');
   const [loginError, setLoginError] = useState<string>('');
 
+  // Persisted admin credentials state with custom fallbacks
+  const [adminUsername, setAdminUsername] = useState<string>(() => {
+    return localStorage.getItem('smkn5_admin_username') || 'admin';
+  });
+  const [adminPassword, setAdminPassword] = useState<string>(() => {
+    return localStorage.getItem('smkn5_admin_password') || '123456';
+  });
+
+  // Settings State Managers
+  const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
+  const [newAdminUsername, setNewAdminUsername] = useState<string>('');
+  const [newAdminPassword, setNewAdminPassword] = useState<string>('');
+  const [settingsSuccessMsg, setSettingsSuccessMsg] = useState<string>('');
+
   // Table Filters & Search
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
@@ -44,21 +58,47 @@ export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStuden
   // Student to confirm deletion
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
 
-  // Handle Simulated Admin Login
+  // Handle Simulated Admin Login with local custom credentials
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === 'admin' && password === 'smkn5taliabu') {
+    if (username.trim() === adminUsername && password === adminPassword) {
       setIsLoggedIn(true);
       setLoginError('');
     } else {
-      setLoginError('Username atau Password Kepala Sekolah/Admin salah. Silakan coba lagi.');
+      setLoginError('Username atau Password Panitia/Admin salah. Silakan coba lagi.');
     }
   };
 
-  const fillDemoCredentials = () => {
-    setUsername('admin');
-    setPassword('smkn5taliabu');
-    setLoginError('');
+  // Open settings overlay with current credentials
+  const handleOpenSettings = () => {
+    setNewAdminUsername(adminUsername);
+    setNewAdminPassword(adminPassword);
+    setSettingsSuccessMsg('');
+    setShowSettingsModal(true);
+  };
+
+  // Update credentials and persist inside localStorage
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newAdminUsername.trim()) {
+      alert('Username tidak boleh kosong!');
+      return;
+    }
+    if (!newAdminPassword.trim()) {
+      alert('Password tidak boleh kosong!');
+      return;
+    }
+    setAdminUsername(newAdminUsername.trim());
+    setAdminPassword(newAdminPassword.trim());
+    localStorage.setItem('smkn5_admin_username', newAdminUsername.trim());
+    localStorage.setItem('smkn5_admin_password', newAdminPassword.trim());
+    setSettingsSuccessMsg('Kredensial administrator berhasil diperbarui!');
+    
+    // Auto-close modal after brief showing of success banner
+    setTimeout(() => {
+      setSettingsSuccessMsg('');
+      setShowSettingsModal(false);
+    }, 1500);
   };
 
   // Log Out Handler
@@ -261,21 +301,6 @@ export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStuden
                 Atur Masuk <LogIn className="w-4 h-4" />
               </button>
             </form>
-
-            <div className="relative border-t border-slate-100 pt-4 text-center">
-              <span className="bg-white px-3 text-xs text-slate-400 absolute left-1/2 -translate-x-1/2 -top-2.5">
-                Evaluasi & Demonstrasi
-              </span>
-              <p className="text-[11px] text-slate-400 leading-normal mb-3">
-                Gunakan kredensial pengawas berikut untuk menguji seluruh dashboard admin PPDB secara realtime.
-              </p>
-              <button 
-                onClick={fillDemoCredentials}
-                className="px-3 py-1.5 bg-school-gold-200/40 text-school-gold-700 hover:bg-school-gold-200/60 font-semibold rounded-lg text-xs transition cursor-pointer border border-school-gold-500/20"
-              >
-                Klik Isian Otomatis (Demo)
-              </button>
-            </div>
           </motion.div>
         </div>
       ) : (
@@ -290,12 +315,21 @@ export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStuden
               <p className="text-slate-400 text-xs">SMK Negeri 5 Pulau Taliabu • Tahun Ajaran 2026/2027</p>
             </div>
             
-            <button
-              onClick={handleLogout}
-              className="self-start md:self-auto px-4 py-2 border border-rose-150 hover:bg-rose-50 text-rose-600 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
-            >
-              Log Out <LogOut className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex items-center gap-3 self-start md:self-auto">
+              <button
+                onClick={handleOpenSettings}
+                className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5 animate-spin-slow" /> Pengaturan
+              </button>
+
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 border border-rose-150 hover:bg-rose-50 text-rose-600 font-semibold rounded-xl text-xs transition flex items-center gap-1.5 cursor-pointer"
+              >
+                Log Out <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Core Analytics Numeric Row */}
@@ -773,6 +807,77 @@ export function DashboardAdmin({ students, onUpdateStudentStatus, onDeleteStuden
                   Ya, Hapus Data
                 </button>
               </div>
+            </motion.div>
+          </div>
+        )}
+
+        {/* Custom Dialog for Credentials Editing to fulfill user request */}
+        {showSettingsModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white rounded-3xl w-full max-w-sm overflow-hidden flex flex-col shadow-2xl border border-slate-150 p-6 space-y-4 text-left"
+            >
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
+                <div className="p-2.5 bg-school-blue-50 text-school-blue-600 rounded-xl">
+                  <Settings className="w-5 h-5 animate-spin-slow" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold font-display text-slate-800">Pengaturan Kredensial</h3>
+                  <p className="text-slate-400 text-[10px]">Perbarui username & password administrator.</p>
+                </div>
+              </div>
+
+              {settingsSuccessMsg && (
+                <div className="p-3 bg-emerald-50 border border-emerald-150 text-emerald-800 rounded-xl text-xs flex gap-2 font-medium">
+                  <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                  <span>{settingsSuccessMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSaveSettings} className="space-y-4">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Username Baru</label>
+                  <input
+                    type="text"
+                    required
+                    value={newAdminUsername}
+                    onChange={(e) => setNewAdminUsername(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-school-blue-500 text-slate-700"
+                    placeholder="Masukkan username baru"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Password Baru</label>
+                  <input
+                    type="text"
+                    required
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-school-blue-500 text-slate-700"
+                    placeholder="Masukkan password baru"
+                  />
+                </div>
+
+                <div className="flex gap-3 justify-end pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSettingsModal(false)}
+                    className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold rounded-xl text-xs transition cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-school-blue-600 hover:bg-school-blue-700 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-xs active:scale-95"
+                  >
+                    Simpan
+                  </button>
+                </div>
+              </form>
             </motion.div>
           </div>
         )}

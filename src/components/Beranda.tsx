@@ -245,7 +245,7 @@ export function Beranda({ onNavigate, totalPendaftar }: BerandaProps) {
         <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
           <div className="bg-white px-5 py-3 rounded-xl shadow-xs border border-slate-200">
             <span className="block text-[10px] uppercase text-slate-400 font-semibold tracking-wider">Sekretariat PPDB</span>
-            <span className="font-bold text-slate-800 text-sm">+62 821-1234-5678</span>
+            <span className="font-bold text-slate-800 text-sm">082393268586</span>
           </div>
           <div className="bg-white px-5 py-3 rounded-xl shadow-xs border border-slate-200">
             <span className="block text-[10px] uppercase text-slate-400 font-semibold tracking-wider">Jam Layanan</span>

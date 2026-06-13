@@ -282,6 +282,9 @@ export default function App() {
             <p className="text-slate-400 text-[10px] pt-4 font-mono">
               © {new Date().getFullYear()} SMK Negeri 5 Pulau Taliabu. Hak cipta dilindungi undang-undang.
             </p>
+            <p className="text-slate-400 text-[10px] font-mono">
+              Dikembangkan oleh: <span className="text-school-gold-500 font-semibold">Arfin Arfa, ST</span>
+            </p>
           </div>
           
         </div>

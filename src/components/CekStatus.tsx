@@ -325,7 +325,7 @@ export function CekStatus({ students }: CekStatusProps) {
             <h2>DINAS PENDIDIKAN DAN KEBUDAYAAN</h2>
             <h1>SMK NEGERI 5 PULAU TALIABU</h1>
             <p>Alamat: Jalan Kali Ndufang, Desa Wolio, Kecamatan Tabona, Kab. Pulau Taliabu, Maluku Utara</p>
-            <p>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 081244321155</p>
+            <p>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 082393268586</p>
           </div>
 
           <div class="title">BUKTI KELULUSAN SELEKSI PPDB ONLINE<br>TAHUN PELAJARAN 2026/2027</div>
@@ -642,7 +642,7 @@ export function CekStatus({ students }: CekStatusProps) {
               <h2 style={{ fontSize: '13px', fontWeight: 'bold', color: '#0f172a', letterSpacing: '0.05em', textTransform: 'uppercase', margin: '0 0 4px 0' }}>DINAS PENDIDIKAN DAN KEBUDAYAAN</h2>
               <h1 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '0.05em', textTransform: 'uppercase', marginTop: '4px', marginBottom: '4px' }}>SMK NEGERI 5 PULAU TALIABU</h1>
               <p style={{ fontSize: '10px', color: '#475569', marginTop: '4px', marginBottom: '0px' }}>Alamat: Jalan Kali Ndufang, Desa Wolio, Kecamatan Tabona, Kab. Pulau Taliabu, Maluku Utara</p>
-              <p style={{ fontSize: '10px', color: '#64748b', margin: '0px' }}>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 081244321155</p>
+              <p style={{ fontSize: '10px', color: '#64748b', margin: '0px' }}>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 082393268586</p>
             </div>
 
             <div style={{ textAlign: 'center', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', marginTop: '24px', marginBottom: '16px', letterSpacing: '0.1em', lineHeight: '1.4', color: '#0f172a' }}>
@@ -809,7 +809,7 @@ export function CekStatus({ students }: CekStatusProps) {
                     <h2 style={{ fontSize: '13px', fontWeight: 'bold', color: '#0f172a', letterSpacing: '0.05em', textTransform: 'uppercase', margin: '0 0 4px 0' }}>DINAS PENDIDIKAN DAN KEBUDAYAAN</h2>
                     <h1 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '0.05em', textTransform: 'uppercase', marginTop: '4px', marginBottom: '4px' }}>SMK NEGERI 5 PULAU TALIABU</h1>
                     <p style={{ fontSize: '10px', color: '#475569', marginTop: '4px', marginBottom: '0px' }}>Alamat: Jalan Kali Ndufang, Desa Wolio, Kecamatan Tabona, Kab. Pulau Taliabu, Maluku Utara</p>
-                    <p style={{ fontSize: '10px', color: '#64748b', margin: '0px' }}>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 081244321155</p>
+                    <p style={{ fontSize: '10px', color: '#64748b', margin: '0px' }}>Email: info@smkn5pulautaliabu.sch.id | Hubungi / Whatsapp: 082393268586</p>
                   </div>
 
                   <div style={{ textAlign: 'center', fontSize: '14px', fontWeight: 'bold', textTransform: 'uppercase', marginTop: '24px', marginBottom: '16px', letterSpacing: '0.1em', lineHeight: '1.4', color: '#0f172a' }}>
