@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "student": {
+      "title": "Student",
+      "description": "Student registration data for PPDB SMKN 5 Pulau Taliabu",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "registrationNo": { "type": "string" },
+        "nisn": { "type": "string" },
+        "nik": { "type": "string" },
+        "fullName": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Laki-laki", "Perempuan"] },
+        "birthPlace": { "type": "string" },
+        "birthDate": { "type": "string" },
+        "religion": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "village": { "type": "string" },
+        "subdistrict": { "type": "string" },
+        "previousSchool": { "type": "string" },
+        "graduationYear": { "type": "string" },
+        "firstChoiceMajor": { "type": "string" },
+        "secondChoiceMajor": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "parentOccupation": { "type": "string" },
+        "registrationDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Verified", "Approved", "Rejected"] },
+        "notes": { "type": "string" }
+      },
+      "required": [
+        "id",
+        "registrationNo",
+        "nisn",
+        "nik",
+        "fullName",
+        "gender",
+        "birthPlace",
+        "birthDate",
+        "religion",
+        "phone",
+        "email",
+        "address",
+        "village",
+        "subdistrict",
+        "previousSchool",
+        "graduationYear",
+        "firstChoiceMajor",
+        "secondChoiceMajor",
+        "fatherName",
+        "motherName",
+        "parentPhone",
+        "parentOccupation",
+        "registrationDate",
+        "status"
+      ]
+    }
+  },
+  "firestore": {
+    "students": {
+      "schema": "student",
+      "description": "Collection of all prospective students registering at the school"
+    }
+  }
+}

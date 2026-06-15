@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny Master Gate
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Validation Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming(request) {
+      return request.resource.data;
+    }
+
+    function existing(resource) {
+      return resource.data;
+    }
+
+    function isValidStudent(data) {
+      return data.id is string && data.id.size() <= 128
+          && data.registrationNo is string && data.registrationNo.size() <= 64
+          && data.nisn is string && data.nisn.size() <= 20
+          && data.nik is string && data.nik.size() <= 20
+          && data.fullName is string && data.fullName.size() <= 100
+          && (data.gender == 'Laki-laki' || data.gender == 'Perempuan')
+          && data.birthPlace is string && data.birthPlace.size() <= 100
+          && data.birthDate is string && data.birthDate.size() <= 20
+          && data.religion is string && data.religion.size() <= 32
+          && data.phone is string && data.phone.size() <= 20
+          && data.email is string && data.email.size() <= 100
+          && data.address is string && data.address.size() <= 300
+          && data.village is string && data.village.size() <= 100
+          && data.subdistrict is string && data.subdistrict.size() <= 100
+          && data.previousSchool is string && data.previousSchool.size() <= 150
+          && data.graduationYear is string && data.graduationYear.size() <= 10
+          && data.firstChoiceMajor is string && data.firstChoiceMajor.size() <= 100
+          && data.secondChoiceMajor is string && data.secondChoiceMajor.size() <= 100
+          && data.fatherName is string && data.fatherName.size() <= 100
+          && data.motherName is string && data.motherName.size() <= 100
+          && data.parentPhone is string && data.parentPhone.size() <= 20
+          && data.parentOccupation is string && data.parentOccupation.size() <= 100
+          && data.registrationDate is string && data.registrationDate.size() <= 20
+          && (data.status == 'Pending' || data.status == 'Verified' || data.status == 'Approved' || data.status == 'Rejected')
+          && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    match /students/{studentId} {
+      // Allows anyone to register (create), or check their status (get the student details),
+      // and read the entire list/write for the app's standard use.
+      // Since administrative login is handled on the client-side as requested,
+      // we allow reading and updating dynamically, with strict schema checking.
+      allow get: if isValidId(studentId);
+      allow list: if true;
+      allow create: if isValidId(studentId) && isValidStudent(incoming(request));
+      allow update: if isValidId(studentId) && isValidStudent(incoming(request));
+      allow delete: if isValidId(studentId);
+    }
+  }
+}

@@ -24,31 +24,44 @@ import { FormulirPendaftaran } from './components/FormulirPendaftaran';
 import { CekStatus } from './components/CekStatus';
 import { DashboardAdmin } from './components/DashboardAdmin';
 
+// Import Firebase dependencies
+import { collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+
 export default function App() {
   const [activeView, setActiveView] = useState<'beranda' | 'daftar' | 'status' | 'admin'>('beranda');
   const [students, setStudents] = useState<Student[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Initialize students state from localStorage or load the premium initial dataset
+  // Initialize students state from Firebase Firestore (real-time synchronization)
   useEffect(() => {
-    const saved = localStorage.getItem('smkn5_taliabu_ppdb_students');
-    if (saved) {
-      try {
-        setStudents(JSON.parse(saved));
-      } catch (e) {
-        console.error('Error parsing stored student data, loading defaults.', e);
-        setStudents(INITIAL_STUDENTS);
+    const studentsCollection = collection(db, 'students');
+    const unsubscribe = onSnapshot(studentsCollection, (snapshot) => {
+      if (snapshot.empty) {
+        // Seed database atomically if empty so there is mock data to start with on build
+        const batch = writeBatch(db);
+        INITIAL_STUDENTS.forEach((student) => {
+          const docRef = doc(db, 'students', student.id);
+          batch.set(docRef, student);
+        });
+        batch.commit().catch((err) => {
+          console.error("Failed to seed initial students to Firestore", err);
+        });
+      } else {
+        const loadedStudents: Student[] = [];
+        snapshot.forEach((doc) => {
+          loadedStudents.push(doc.data() as Student);
+        });
+        // Keep sorted by registrationNo ascending
+        loadedStudents.sort((a, b) => a.registrationNo.localeCompare(b.registrationNo));
+        setStudents(loadedStudents);
       }
-    } else {
-      setStudents(INITIAL_STUDENTS);
-    }
-  }, []);
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'students');
+    });
 
-  // Save changes to localStorage whenever students array updates
-  const saveToStorage = (updatedStudents: Student[]) => {
-    setStudents(updatedStudents);
-    localStorage.setItem('smkn5_taliabu_ppdb_students', JSON.stringify(updatedStudents));
-  };
+    return () => unsubscribe();
+  }, []);
 
   // Add new student registrant
   const handleAddNewStudent = (
@@ -69,30 +82,45 @@ export default function App() {
       notes: 'Berkas berhasil dikirim secara online. Menanti verifikasi awal.'
     };
 
-    const updated = [...students, newStudentRecord];
-    saveToStorage(updated);
+    // Synchronously update local state for absolute responsive instant UI feed
+    setStudents(prev => [...prev, newStudentRecord].sort((a, b) => a.registrationNo.localeCompare(b.registrationNo)));
+
+    // Asynchronously write to central Firestore collection so any user/admin can see it
+    setDoc(doc(db, 'students', newStudentId), newStudentRecord).catch((error) => {
+      handleFirestoreError(error, OperationType.WRITE, `students/${newStudentId}`);
+    });
+
     return newStudentRecord;
   };
 
   // Update applicant review status & comments from Admin Panel
   const handleUpdateStudentStatus = (id: string, status: Student['status'], notes: string) => {
-    const updated = students.map((s) => {
-      if (s.id === id) {
-        return {
-          ...s,
-          status,
-          notes: notes.trim() || undefined
-        };
-      }
-      return s;
+    const studentRef = doc(db, 'students', id);
+    const updateData = {
+      status,
+      notes: notes.trim() || ''
+    };
+
+    // Optimistically update local state
+    setStudents(prev => prev.map(s => s.id === id ? { ...s, status, notes: updateData.notes } : s));
+
+    // Update in Firestore
+    updateDoc(studentRef, updateData).catch((error) => {
+      handleFirestoreError(error, OperationType.UPDATE, `students/${id}`);
     });
-    saveToStorage(updated);
   };
 
   // Delete student registration
   const handleDeleteStudent = (id: string) => {
-    const updated = students.filter((s) => s.id !== id);
-    saveToStorage(updated);
+    const studentRef = doc(db, 'students', id);
+
+    // Optimistically remove from local state
+    setStudents(prev => prev.filter(s => s.id !== id));
+
+    // Delete in Firestore
+    deleteDoc(studentRef).catch((error) => {
+      handleFirestoreError(error, OperationType.DELETE, `students/${id}`);
+    });
   };
 
   const handleNavigate = (view: typeof activeView) => {
